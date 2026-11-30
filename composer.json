@@ -19,5 +19,11 @@
         "psr-4": {
             "LokiCheckout\\Dk\\": ""
         }
+    },
+    "require-dev": {
+        "loki/magento2-components": "^2.10",
+        "magento/module-checkout": "^100.4",
+        "magento/module-quote": "^101.2",
+        "phpunit/phpunit": "^10.5"
     }
 }
