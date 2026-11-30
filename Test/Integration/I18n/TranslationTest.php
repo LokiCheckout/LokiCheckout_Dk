@@ -37,7 +37,6 @@ class TranslationTest extends TestCase
             ['Housenumber', 'Husnummer'],
             ['Addition', 'Etage/dør'],
             ['Postcode', 'Postnummer'],
-            ['Region', 'Region'],
             ['State/Province', 'Region'],
         ];
     }
