@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace LokiCheckout\Dk\Test\Integration\Layout;
 
+use Loki\Components\Component\ComponentRegistry;
 use Loki\Components\Util\Controller\LayoutLoader;
+use Loki\Components\Validator\Validator;
 use LokiCheckout\Dk\Test\Integration\ObjectManagerTrait;
 use LokiCheckout\Core\Config\Config;
 use LokiCheckout\Core\ViewModel\CheckoutState;
@@ -18,6 +20,7 @@ use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[DataFixture(GuestCartFixture::class, as: 'cart')]
@@ -66,6 +69,25 @@ class DanishAddressFieldsTest extends TestCase
         $this->assertNotDanishFields($layout, 'billing');
         $this->assertHouseNumberAndAdditionNotSideBySide($layout, 'billing');
         $this->assertGridNames($layout, 'denmark', 'shipping', 'billing');
+    }
+
+    #[TestWith(['shipping', 'DK', 'DE'])]
+    #[TestWith(['billing', 'DE', 'DK'])]
+    public function testDanishPostcodeValidation(
+        string $addressType,
+        string $shippingCountry,
+        string $billingCountry
+    ): void {
+        $layout = $this->getLayout($shippingCountry, $billingCountry);
+        $block = $this->getBlock($layout, $addressType, 'postcode');
+        $component = $this->get(ComponentRegistry::class)->getComponentFromBlock($block);
+        $validator = $this->get(Validator::class);
+
+        $this->assertTrue($validator->validate($component, '1234'));
+        $this->assertTrue($validator->validate($component, '0123'));
+        foreach (['123', '12345', '12A4', '<b>1</b>'] as $postcode) {
+            $this->assertFalse($validator->validate($component, $postcode), $addressType.': '.$postcode);
+        }
     }
 
     private function assertDanishFields(LayoutInterface $layout, string $addressType): void

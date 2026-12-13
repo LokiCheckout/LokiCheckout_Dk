@@ -21,6 +21,7 @@
         }
     },
     "require-dev": {
+        "giorgiosironi/eris": "^1.0",
         "loki-checkout/magento2-functional-tests": "@dev",
         "loki/magento2-components": "^2.10",
         "loki/magento2-functional-tests": "@dev",
